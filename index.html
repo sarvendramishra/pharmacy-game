@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pharmacy Review Game</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; }
+  .card { background: #ffffff; border-radius: 16px; padding: 28px 24px; max-width: 680px; width: 100%; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .logo { width: 46px; height: 46px; border-radius: 12px; background: #AFA9EC; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo i { font-size: 24px; color: #26215C; }
+  .title-block h1 { font-size: 21px; font-weight: 600; color: #1a1a1a; }
+  .title-block p { font-size: 13px; color: #6b6b6b; margin-top: 2px; }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+  .stat { background: #f8f8f5; border-radius: 10px; padding: 12px; text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+  .stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+  .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  .mode-card { background: #fff; border: 1.5px solid #e8e8e8; border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+  .mode-card:hover { border-color: #AFA9EC; box-shadow: 0 2px 8px rgba(127,119,221,0.1); }
+  .mode-card.active { border: 2px solid #7F77DD; background: #FAFAFE; }
+  .mode-card i { font-size: 22px; color: #7F77DD; display: block; margin-bottom: 6px; }
+  .mode-card h3 { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+  .mode-card p { font-size: 11px; color: #888; line-height: 1.4; }
+  .badge { font-size: 10px; background: #EEEDFE; color: #534AB7; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-top: 5px; font-weight: 500; }
+  .api-box { background: #fff8ee; border: 1px solid #f0d090; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
+  .api-box label { font-size: 13px; font-weight: 600; color: #5a3e00; display: block; margin-bottom: 8px; }
+  .api-box label i { margin-right: 5px; vertical-align: -2px; }
+  .api-input-row { display: flex; gap: 8px; }
+  .api-input { flex: 1; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: monospace; color: #1a1a1a; background: #fff; }
+  .api-input:focus { outline: none; border-color: #7F77DD; }
+  .api-toggle { padding: 9px 12px; background: #f8f8f5; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 13px; color: #555; }
+  .api-toggle:hover { background: #eee; }
+  .api-note { font-size: 11px; color: #a07020; margin-top: 8px; line-height: 1.5; }
+  .start-btn { width: 100%; padding: 13px; background: #7F77DD; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s; letter-spacing: 0.2px; }
+  .start-btn:hover { background: #534AB7; }
+  .start-btn:disabled { background: #b0aee8; cursor: not-allowed; }
+  .progress-bar { height: 5px; background: #f0f0ea; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #7F77DD; border-radius: 5px; transition: width 0.35s ease; }
+  .question-box { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .q-tag { font-size: 11px; font-weight: 600; background: #EEEDFE; color: #534AB7; padding: 3px 11px; border-radius: 20px; }
+  .q-num { font-size: 12px; color: #888; }
+  .q-text { font-size: 15px; color: #1a1a1a; line-height: 1.65; margin-bottom: 18px; font-weight: 500; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn { text-align: left; padding: 12px 15px; background: #f8f8f5; border: 1px solid #e8e8e8; border-radius: 10px; font-size: 14px; color: #1a1a1a; cursor: pointer; transition: all 0.12s; line-height: 1.4; display: flex; align-items: center; gap: 10px; }
+  .opt-btn:hover:not(:disabled) { border-color: #7F77DD; background: #EEEDFE; color: #3C3489; }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn .icon { font-size: 17px; flex-shrink: 0; display: none; }
+  .opt-btn.correct { background: #1a9e3f !important; border-color: #157a30 !important; color: #ffffff !important; font-weight: 500; }
+  .opt-btn.correct .icon { display: inline; }
+  .opt-btn.wrong { background: #e63946 !important; border-color: #b52d38 !important; color: #ffffff !important; }
+  .opt-btn.wrong .icon { display: inline; }
+  .opt-btn.dimmed { opacity: 0.4; }
+  .hint-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .hint-btn { font-size: 12px; padding: 5px 12px; background: transparent; border: 1px solid #AFA9EC; color: #534AB7; border-radius: 20px; cursor: pointer; transition: background 0.1s; }
+  .hint-btn:hover { background: #EEEDFE; }
+  .hint-text { font-size: 12px; color: #888; font-style: italic; display: none; }
+  .hint-text.show { display: inline; }
+  .streak-badge { font-size: 11px; background: #FAEEDA; color: #633806; padding: 3px 9px; border-radius: 20px; font-weight: 500; display: none; }
+  .streak-badge.show { display: inline; }
+  .explanation { margin-top: 14px; padding: 12px 14px; background: #f8f8f5; border-radius: 10px; border-left: 3px solid #7F77DD; font-size: 13px; color: #555; line-height: 1.65; display: none; }
+  .explanation.show { display: block; }
+  .next-btn { width: 100%; padding: 11px; background: #f8f8f5; border: 1px solid #e0e0e0; border-radius: 10px; font-size: 14px; cursor: pointer; color: #1a1a1a; display: none; transition: all 0.12s; font-weight: 500; }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #EEEDFE; border-color: #7F77DD; color: #3C3489; }
+  .loading-box { text-align: center; padding: 50px 20px; }
+  .loading-box i { font-size: 36px; color: #7F77DD; display: block; margin-bottom: 12px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-box p { font-size: 14px; color: #888; }
+  .result-screen { text-align: center; padding: 32px 20px; }
+  .score-big { font-size: 58px; font-weight: 700; color: #7F77DD; line-height: 1; }
+  .result-screen h2 { font-size: 20px; font-weight: 600; margin: 12px 0 6px; color: #1a1a1a; }
+  .result-screen .sub { font-size: 14px; color: #888; margin-bottom: 24px; }
+  .result-btns { display: flex; gap: 10px; justify-content: center; }
+  .result-btns button { padding: 11px 22px; border-radius: 10px; font-size: 14px; cursor: pointer; font-weight: 600; transition: all 0.12s; }
+  .btn-outline { background: transparent; border: 1px solid #ddd; color: #1a1a1a; }
+  .btn-outline:hover { background: #f8f8f5; }
+  .btn-fill { background: #7F77DD; color: #fff; border: none; }
+  .btn-fill:hover { background: #534AB7; }
+  .error-box { background: #fff0f0; border: 1px solid #f5b8b8; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #7a1a1a; margin-top: 12px; line-height: 1.6; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  @media (max-width: 480px) { .mode-grid { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <div class="logo"><i class="ti ti-pill"></i></div>
+    <div class="title-block">
+      <h1>Pharmacy Review Game</h1>
+      <p>AI-powered questions to sharpen your pharmacology knowledge</p>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="s-score">0</div><div class="stat-label">Score</div></div>
+    <div class="stat"><div class="stat-val" id="s-streak">0</div><div class="stat-label">Streak 🔥</div></div>
+    <div class="stat"><div class="stat-val" id="s-correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-label">Answered</div></div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="mode-grid">
+      <div class="mode-card active" data-mode="brand" onclick="selectMode(this)">
+        <i class="ti ti-pill"></i><h3>Brand vs. generic</h3>
+        <p>Match trade names to generic counterparts</p>
+        <span class="badge">AI generated</span>
+      </div>
+      <div class="mode-card" data-mode="class" onclick="selectMode(this)">
+        <i class="ti ti-dna"></i><h3>Drug classifications</h3>
+        <p>Classes, categories, prototypes</p>
+        <span class="badge">AI generated</span>
+      </div>
+      <div class="mode-card" data-mode="moa" onclick="selectMode(this)">
+        <i class="ti ti-flask"></i><h3>Mechanism of action</h3>
+        <p>Receptor, enzyme, molecular targets</p>
+        <span class="badge">AI generated</span>
+      </div>
+      <div class="mode-card" data-mode="interactions" onclick="selectMode(this)">
+        <i class="ti ti-alert-triangle"></i><h3>Drug interactions</h3>
+        <p>Clinically significant interactions</p>
+        <span class="badge">AI generated</span>
+      </div>
+      <div class="mode-card" data-mode="dosage" onclick="selectMode(this)">
+        <i class="ti ti-calculator"></i><h3>Dosage calculations</h3>
+        <p>IV rates, weight-based, renal dosing</p>
+        <span class="badge">AI generated</span>
+      </div>
+      <div class="mode-card" data-mode="naplex" onclick="selectMode(this)">
+        <i class="ti ti-certificate"></i><h3>NAPLEX prep</h3>
+        <p>Mixed clinical scenario questions</p>
+        <span class="badge">AI generated</span>
+      </div>
+    </div>
+
+    <div class="api-box">
+      <label><i class="ti ti-key"></i> Your Anthropic API Key</label>
+      <div class="api-input-row">
+        <input class="api-input" type="password" id="api-key" placeholder="sk-ant-api03-..." autocomplete="off"/>
+        <button class="api-toggle" onclick="toggleKey()"><i class="ti ti-eye" id="eye-icon"></i></button>
+      </div>
+      <div class="api-note">⚠️ Your key is only stored in this browser tab and never sent anywhere except directly to Anthropic. Get your key at console.anthropic.com</div>
+    </div>
+
+    <button class="start-btn" id="start-btn" onclick="startGame()">
+      <i class="ti ti-player-play" style="font-size:15px;vertical-align:-1px;margin-right:6px"></i>Start Quiz (5 AI questions)
+    </button>
+    <div id="home-error"></div>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-box">
+      <i class="ti ti-loader"></i>
+      <p id="loading-msg">Generating pharmacy questions...</p>
+    </div>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div id="screen-question" class="screen">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div class="question-box">
+      <div class="q-meta">
+        <span class="q-tag" id="q-tag">Brand vs. Generic</span>
+        <span class="q-num" id="q-num">1 / 5</span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="hint-row">
+        <button class="hint-btn" onclick="showHint()"><i class="ti ti-bulb" style="font-size:13px;vertical-align:-1px"></i> Hint</button>
+        <span class="streak-badge" id="streak-badge"></span>
+        <span class="hint-text" id="hint-text"></span>
+      </div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Next question →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result" class="screen">
+    <div class="result-screen">
+      <div class="score-big" id="final-pct">0%</div>
+      <h2 id="result-title">Quiz complete!</h2>
+      <p class="sub" id="result-sub"></p>
+      <div class="result-btns">
+        <button class="btn-outline" onclick="goHome()"><i class="ti ti-home" style="font-size:14px;vertical-align:-1px;margin-right:4px"></i>Home</button>
+        <button class="btn-fill" onclick="startGame()"><i class="ti ti-refresh" style="font-size:14px;vertical-align:-1px;margin-right:4px"></i>Play again</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const modeLabels = {
+  brand: 'Brand vs. Generic',
+  class: 'Drug Classifications',
+  moa:   'Mechanism of Action',
+  interactions: 'Drug Interactions',
+  dosage: 'Dosage Calculations',
+  naplex: 'NAPLEX Prep'
+};
+
+const modePrompts = {
+  brand: `You are a pharmacy educator. Generate 5 multiple-choice questions about brand vs generic drug names. Mix directions: some give brand name ask for generic, some give generic ask for brand. Cover cardiovascular, antibiotics, CNS, diabetes, and pain drugs. Examples: Lipitor/atorvastatin, Zithromax/azithromycin, Prozac/fluoxetine, Glucophage/metformin, Lasix/furosemide, Norvasc/amlodipine, Plavix/clopidogrel, Coumadin/warfarin, Synthroid/levothyroxine.`,
+  class: `You are a pharmacy educator. Generate 5 multiple-choice questions about drug classifications and therapeutic categories. Ask which class a drug belongs to, or which drug belongs to a given class. Cover beta blockers, ACE inhibitors, SSRIs, statins, aminoglycosides, benzodiazepines, thiazide diuretics, calcium channel blockers, DOACs, PPIs.`,
+  moa:   `You are a pharmacy educator. Generate 5 multiple-choice questions about mechanism of action of drugs. Cover warfarin, metformin, ACE inhibitors, beta blockers, SSRIs, statins, penicillin, proton pump inhibitors, heparin, aspirin, benzodiazepines, furosemide. Ask how they work at receptor/enzyme/molecular level.`,
+  interactions: `You are a pharmacy educator. Generate 5 multiple-choice questions about clinically significant drug-drug interactions. Cover warfarin+NSAIDs, MAOIs+SSRIs, statins+macrolides, methotrexate+NSAIDs, digoxin+amiodarone, clopidogrel+PPIs, lithium+NSAIDs, sildenafil+nitrates, fluconazole+warfarin, quinolones+antacids.`,
+  dosage: `You are a pharmacy educator. Generate 5 dosage calculation questions with clinical scenarios. Include weight-based dosing (mg/kg), IV drip rate (mL/hr and drops/min), renal dose adjustment using CrCl, oral dose calculations, and IV concentration problems. Provide realistic numbers and include the correct numerical answer as one of the 4 options.`,
+  naplex: `You are a pharmacy educator. Generate 5 NAPLEX-style clinical pharmacy questions. Cover drug counseling points, contraindications, adverse effects, first-line therapy selection, monitoring parameters, and clinical decision making. Use realistic patient case vignettes with age, weight, diagnoses, and current medications.`
+};
+
+let mode = 'brand';
+let questions = [];
+let qi = 0, score = 0, streak = 0, correct = 0, total = 0;
+let answered = false;
+let keyVisible = false;
+
+function selectMode(el) {
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  mode = el.dataset.mode;
+}
+
+function toggleKey() {
+  keyVisible = !keyVisible;
+  document.getElementById('api-key').type = keyVisible ? 'text' : 'password';
+  document.getElementById('eye-icon').className = keyVisible ? 'ti ti-eye-off' : 'ti ti-eye';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function startGame() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  document.getElementById('home-error').innerHTML = '';
+
+  if (!apiKey || !apiKey.startsWith('sk-ant')) {
+    document.getElementById('home-error').innerHTML =
+      '<div class="error-box"><strong>API key missing or invalid.</strong><br>Please enter your Anthropic API key above. It starts with <code>sk-ant-</code>. Get it from <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></div>';
+    return;
+  }
+
+  showScreen('screen-loading');
+  document.getElementById('loading-msg').textContent = 'Generating ' + modeLabels[mode] + ' questions with AI...';
+
+  const prompt = modePrompts[mode] + `
+
+Return ONLY a valid JSON array of exactly 5 objects. No markdown, no backticks, no explanation. Each object:
+{
+  "question": "the question text",
+  "options": ["option A", "option B", "option C", "option D"],
+  "answer": 0,
+  "hint": "a short one-sentence hint",
+  "explanation": "2-3 sentence clinical explanation of why the answer is correct"
+}
+"answer" is the zero-based index (0, 1, 2, or 3) of the correct option.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'API error ' + resp.status);
+    }
+
+    const data = await resp.json();
+    const raw = data.content.filter(i => i.type === 'text').map(i => i.text).join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+
+    let parsed;
+    try { parsed = JSON.parse(clean); }
+    catch {
+      const match = clean.match(/\[[\s\S]*\]/);
+      if (match) parsed = JSON.parse(match[0]);
+      else throw new Error('Could not parse AI response. Please try again.');
+    }
+
+    if (!Array.isArray(parsed) || parsed.length === 0)
+      throw new Error('Invalid question format. Please try again.');
+
+    questions = parsed;
+    qi = 0; score = 0; streak = 0; correct = 0; total = 0;
+    updateStats();
+    renderQ();
+    showScreen('screen-question');
+
+  } catch(e) {
+    showScreen('screen-home');
+    document.getElementById('home-error').innerHTML =
+      '<div class="error-box"><strong>Error:</strong> ' + e.message + '<br>Check your API key and internet connection, then try again.</div>';
+  }
+}
+
+function renderQ() {
+  answered = false;
+  const q = questions[qi];
+  document.getElementById('prog').style.width = (qi / questions.length * 100) + '%';
+  document.getElementById('q-tag').textContent = modeLabels[mode];
+  document.getElementById('q-num').textContent = (qi + 1) + ' / ' + questions.length;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('hint-text').textContent = q.hint;
+  document.getElementById('hint-text').classList.remove('show');
+  document.getElementById('explanation').textContent = q.explanation;
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+  document.getElementById('streak-badge').classList.remove('show');
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const shuffled = q.options.map((text, i) => ({ text, orig: i }));
+  shuffle(shuffled).forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = '<i class="ti icon"></i><span>' + item.text + '</span>';
+    btn.onclick = () => pick(item.orig, btn, q);
+    opts.appendChild(btn);
+  });
+}
+
+function pick(idx, btn, q) {
+  if (answered) return;
+  answered = true;
+  total++;
+
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => { b.disabled = true; b.classList.add('dimmed'); });
+
+  if (idx === q.answer) {
+    btn.classList.remove('dimmed');
+    btn.classList.add('correct');
+    btn.querySelector('.icon').classList.add('ti-circle-check');
+    correct++; streak++;
+    score += streak >= 3 ? 15 : 10;
+    if (streak >= 3) {
+      const sb = document.getElementById('streak-badge');
+      sb.textContent = streak + ' streak! +15 pts';
+      sb.classList.add('show');
+    }
+  } else {
+    btn.classList.remove('dimmed');
+    btn.classList.add('wrong');
+    btn.querySelector('.icon').classList.add('ti-circle-x');
+    streak = 0;
+    allBtns.forEach(b => {
+      const span = b.querySelector('span');
+      if (span && span.textContent === q.options[q.answer]) {
+        b.classList.remove('dimmed');
+        b.classList.add('correct');
+        b.querySelector('.icon').classList.add('ti-circle-check');
+      }
+    });
+  }
+
+  updateStats();
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showHint() {
+  document.getElementById('hint-text').classList.add('show');
+}
+
+function nextQ() {
+  qi++;
+  if (qi >= questions.length) showResult();
+  else renderQ();
+}
+
+function updateStats() {
+  document.getElementById('s-score').textContent = score;
+  document.getElementById('s-streak').textContent = streak;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-total').textContent = total;
+}
+
+function showResult() {
+  document.getElementById('prog').style.width = '100%';
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  document.getElementById('final-pct').textContent = pct + '%';
+  const titles = ['Keep studying! 📚', 'Getting there! 💪', 'Good work! 👍', 'Excellent! ⭐', 'Perfect score! 🏆'];
+  document.getElementById('result-title').textContent = titles[pct < 40 ? 0 : pct < 60 ? 1 : pct < 80 ? 2 : pct < 100 ? 3 : 4];
+  document.getElementById('result-sub').textContent = correct + ' of ' + total + ' correct · ' + score + ' points · ' + modeLabels[mode];
+  showScreen('screen-result');
+}
+
+function goHome() { showScreen('screen-home'); }
+</script>
+</body>
+</html>
